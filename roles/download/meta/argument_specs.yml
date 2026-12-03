@@ -36,68 +36,6 @@ argument_specs:
         This is ensure that bits are downloaded correctly and were not tampered with.
         SSL certificate is also checked when bits are downloaded, see download_validate_certs variable below.
       - By default role will download only one file with latest ReleaseDate, see parameters download_sort_attribute and download_one_file
-      - |
-        Role return variables
-        **download_register_last**
-        Variable is set by the role and and available after role has been executed.
-        Variable contains information about last downloaded SAP alias
-        Variable is very useful if one wants to do something with downloaded files - unpack them, for instance.
-        See role sap.sap_operations.unpack
-        Examples
-        "download_register_last": {
-        "changed": true,
-        "failed": false,
-        "files": [
-        {
-        "DirectDownloadUrl": "https://softwaredownloads.sap.com/file/0020000001293762023",
-        "changed": false,
-        "failed": false,
-        "filename": "saphostagentrpm_62-80004822.rpm",
-        "sha256": "1f7864d97268f505cd2cb7ab75188270590ee11ff8418f54229e0ee32f28f618"
-        }
-        ]
-        }
-      - Notes for variable ``download_register_last``
-      - For each downloaded application there might be several elements in ``files`` list.
-      - |
-        For each file that is downloaded, there are two variables ``changed`` and ``failed``.
-        If these variables are true, this is translated to higher levels.
-        If downloading of one url for an application failed, this is translated to variable ``download_register_application_last.changed`` and
-        ``download_register_application_last.failed``
-      - |
-        ``sha256`` provided, because this is checksum from SAP SWDC metadata.
-        **download_register**
-        Variable is set by the role and and available after role has been executed.
-        Variable contains information about all downloaded SAP application. Across several executions of role ``sap.sap_operations.download``
-        Variable is very useful if one wants to do something with downloaded files - unpack them, for instance.
-        See role sap.sap_operations.unpack
-        Examples:
-        "download_register": {
-        "changed": true,
-        "failed": true,
-        "files": [
-        {
-        "DirectDownloadUrl": "https://softwaredownloads.sap.com/file/0020000000269302024",
-        "changed": false,
-        "failed": false,
-        "filename": "saphostagentrpm_63-80004822.rpm",
-        "sha256": "673e39245b22cd5b609d7636de13cea9fdc6cb463c86526af5e523cf5c0c908d"
-        },
-        {
-        "DirectDownloadUrl": "https://softwaredownloads.sap.com/file/0020000001293762023",
-        "changed": false,
-        "failed": false,
-        "filename": "saphostagentrpm_62-80004822.rpm",
-        "sha256": "1f7864d97268f505cd2cb7ab75188270590ee11ff8418f54229e0ee32f28f618"
-        }
-        ]
-        }
-      - |
-        Notes for variable ``download_register``:
-      - |
-        With each run of role ``sap.sap_operations.download`` data is added to this variable.
-        With 5 runs of role ``sap.sap_operations.download`` ``results`` list will contain list of files downloaded in all 5 runs
-        This is a feature of the way how ansible handles variables.
     options:
       download_alias:
         description: |
@@ -128,6 +66,22 @@ argument_specs:
           and https://docs.ansible.com/ansible/latest/collections/ansible/builtin/sh_shell.html#parameter-system_tmpdirs
         type: path
         required: true
+      sap_operations_download_username:
+        description: |
+          Collection variable that provides the username (sap support user, suser) for software downloads.
+          Default value is set to environment variable SAP_OPERATIONS_DOWNLOAD_USERNAME.
+          Role parameter `download_username` defaults to this collection variable.
+        type: str
+        required: false
+        # collection_variable: sap_operations_download_username
+      sap_operations_download_password:
+        description: |
+          Collection variable that provides the password of the username for software downloads.
+          Default value is set to environment variable SAP_OPERATIONS_DOWNLOAD_PASSWORD.
+          Role parameter `download_password` defaults to this collection variable.
+        type: str
+        required: false
+        # collection_variable: sap_operations_download_password
       download_username:
         description: |
           Username (sap support user, suser) that will be used to download software.
@@ -169,6 +123,16 @@ argument_specs:
         type: str
         required: false
         default: ""
+      download_release_date:
+        description: All results from SWDC will be filtered "ReleaseDate" should be greater or equal to this value
+        type: str
+        required: false
+        default: "0000000000000"
+      download_change_date:
+        description: All results from SWDC will be filtered "ChangeDate" should be greater or equal to this value
+        type: str
+        required: false
+        default: "0000000000000"
       download_architecture:
         description: |
           Architecture for which SAP software will be downloaded.
@@ -190,6 +154,13 @@ argument_specs:
         required: false
         choices:
           - Linux
+        default: Linux
+      download_os_family:
+        description: |
+          OS family for which SAP software will be downloaded, passed to the SWDC query.
+          If not set will be set to `Linux`.
+        type: str
+        required: false
         default: Linux
       download_validate_certs:
         description: |
@@ -223,3 +194,101 @@ argument_specs:
         required: false
         default: true
 # yamllint enable rule:line-length
+
+  __set_facts__:
+    options:
+      download_register_last:
+        type: dict
+        description:
+          - Information about the last downloaded SAP software alias.
+          - For each downloaded application there might be several elements in the `files` list.
+          - |
+            For each file that is downloaded, there are two variables `changed` and `failed`.
+            If these variables are true, this is translated to higher levels.
+            If downloading of one url for an application failed, this is translated to variables
+            `download_register_application_last.changed` and `download_register_application_last.failed`.
+          - "`sha256` is provided because this is the checksum from SAP SWDC metadata."
+          - |
+            ```yaml
+            download_register_last:
+              changed: true
+              failed: false
+              files:
+                - DirectDownloadUrl: https://softwaredownloads.sap.com/file/0020000001293762023
+                  changed: false
+                  failed: false
+                  filename: saphostagentrpm_62-80004822.rpm
+                  sha256: 1f7864d97268f505cd2cb7ab75188270590ee11ff8418f54229e0ee32f28f618
+            ```
+      download_register:
+        type: dict
+        description:
+          - Information about all downloaded SAP software, across several executions of the role.
+          - |
+            With each run of the role `sap.sap_operations.download` data is added to this variable.
+            With 5 runs of the role the `files` list will contain information about files downloaded in all 5 runs.
+            This is a feature of the way how ansible handles variables.
+          - |
+            ```yaml
+            download_register:
+              changed: true
+              failed: true
+              files:
+                - DirectDownloadUrl: https://softwaredownloads.sap.com/file/0020000000269302024
+                  changed: false
+                  failed: false
+                  filename: saphostagentrpm_63-80004822.rpm
+                  sha256: 673e39245b22cd5b609d7636de13cea9fdc6cb463c86526af5e523cf5c0c908d
+                - DirectDownloadUrl: https://softwaredownloads.sap.com/file/0020000001293762023
+                  changed: false
+                  failed: false
+                  filename: saphostagentrpm_62-80004822.rpm
+                  sha256: 1f7864d97268f505cd2cb7ab75188270590ee11ff8418f54229e0ee32f28f618
+            ```
+    short_description: Facts set by the role
+    description:
+      - These variables are set by the role with `ansible.builtin.set_fact` and are available after the role has been executed.
+      - They are very useful if one wants to do something with the downloaded files - unpack them, for instance.
+      - See role `sap.sap_operations.unpack`.
+
+  __limitations__:
+    options: {}
+    short_description: Limitations
+    description:
+      - None
+
+  __dependencies__:
+    options: {}
+    short_description: Dependencies
+    description:
+      - Role has no dependencies to other roles.
+
+  __examples__:
+    options: {}
+    short_description: Example Playbooks
+    description:
+      - |
+        ```ansible
+        - hosts: all
+          tasks:
+            - name: Download SAP Host Agent
+              ansible.builtin.include_role:
+                name: sap.sap_operations.download
+              vars:
+                download_alias: S490000
+                download_destination: /tmp/download_destination
+                download_username: "{{ sap_operations_download_username }}"
+                download_password: "{{ sap_operations_download_password }}"
+        ```
+
+  __license__:
+    options: {}
+    short_description: License
+    description:
+      - GPL-3.0-only
+
+  __author__:
+    options: {}
+    short_description: Author Information
+    description:
+      - Kirill Satarin (@kksat)

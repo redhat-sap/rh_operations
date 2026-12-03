@@ -51,4 +51,75 @@ argument_specs:
       - Role does not run powershell checks - only OS checks
       - User executing role should be able to sudo to root
       - Role does not yet support RHEL 9
+    options:
+      quality_verbosity:
+        description:
+          - Verbosity level of the checks, maps to the verbosity parameter of ansible.builtin.debug
+        type: int
+        required: false
+        default: 3
+
+  __set_facts__:
+    options:
+      quality_results:
+        type: list
+        description:
+          - Results of all quality checks that were executed, as a list.
+          - |
+            With each run of the role `sap.sap_operations.quality` data is added to this variable.
+            This is a feature of the way how ansible handles variables.
+          - |
+            ```yaml
+            quality_results:
+              - CheckID: OS-0001
+                Description: Check that sshd is configured
+                category: OS
+                Observed_value: /etc/ssh/sshd_config
+                Expected_value: /etc/ssh/sshd_config
+                failed: false
+            ```
+    short_description: Facts set by the role
+    description:
+      - These variables are set by the role with `ansible.builtin.set_fact` and are available after the role has been executed.
+
+  __limitations__:
     options: {}
+    short_description: Limitations
+    description:
+      - Role tested only on single instance
+      - Role tested only with HANA and ASE databases and works only with these databases
+      - Role does not run checks with postprocessing commands
+      - Role does not run powershell checks - only OS checks
+      - User executing role should be able to sudo to root
+      - Role does not yet support RHEL 9
+
+  __dependencies__:
+    options: {}
+    short_description: Dependencies
+    description:
+      - Role has no dependencies to other roles.
+
+  __examples__:
+    options: {}
+    short_description: Example Playbooks
+    description:
+      - |
+        ```ansible
+        - hosts: all
+          tasks:
+            - name: Run SAP quality checks
+              ansible.builtin.include_role:
+                name: sap.sap_operations.quality
+        ```
+
+  __license__:
+    options: {}
+    short_description: License
+    description:
+      - GPL-3.0-only
+
+  __author__:
+    options: {}
+    short_description: Author Information
+    description:
+      - Kirill Satarin (@kksat)

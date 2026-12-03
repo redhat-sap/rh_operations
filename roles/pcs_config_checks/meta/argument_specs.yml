@@ -234,6 +234,30 @@ argument_specs:
         default:
           - skip
 
+      pcs_config_checks_priority:
+        description:
+          - List of check priorities that will be executed
+          - Checks with priority not in this list will be skipped
+        type: list
+        elements: str
+        required: false
+        default:
+          - low
+          - medium
+          - high
+
+      pcs_config_checks_severity:
+        description:
+          - List of check severities that will be executed
+          - Checks with severity not in this list will be skipped
+        type: list
+        elements: str
+        required: false
+        default:
+          - error
+          - warning
+          - info
+
       pcs_config_checks_custom_only:
         description:
           - If this is C(True), only custom checks I(pcs_config_checks_custom) will be executed
@@ -263,3 +287,76 @@ argument_specs:
           - architectures
           - platforms
           - cloud_providers
+
+  __set_facts__:
+    options:
+      pcs_config_quality_pcs_cib_info:
+        type: dict
+        description:
+          - Information about the pacemaker cluster configuration (CIB).
+          - Set with the return value of the `sap.sap_operations.pcs_cib_info` module, or built from the injected CIB XML.
+          - Contains the `pacemaker_cib_xml` key with the raw CIB XML string.
+          - |
+            ```yaml
+            pcs_config_quality_pcs_cib_info:
+              pacemaker_cib_xml: <cib ...>...</cib>
+            ```
+      pcs_config_checks_pcs_status:
+        type: dict
+        description:
+          - Information about the pacemaker cluster runtime status.
+          - Set with the return value of the `sap.sap_operations.pcs_status_info` module, or built from the injected status XML.
+          - Contains the `pacemaker_status_xml` key with the raw status XML string and the `pacemaker_status` key with the status parsed into a dictionary.
+          - |
+            ```yaml
+            pcs_config_checks_pcs_status:
+              pacemaker_status_xml: <pacemaker-status ...>...</pacemaker-status>
+              pacemaker_status:
+                summary:
+                  last_change:
+                    time: 'Fri Nov 15 10:12:45 2024'
+                    client: crm_resource
+                    origin: crm_resource
+                  nodes_configured: 2
+                  resources_configured: 10
+            ```
+    short_description: Facts set by the role
+    description:
+      - These variables are set by the role with `ansible.builtin.set_fact` and are available after the role has been executed.
+
+  __limitations__:
+    options: {}
+    short_description: Limitations
+    description:
+      - Check parameter cloud_providers does not do anything at the moment.
+
+  __dependencies__:
+    options: {}
+    short_description: Dependencies
+    description:
+      - Role has no dependencies to other roles.
+
+  __examples__:
+    options: {}
+    short_description: Example Playbooks
+    description:
+      - |
+        ```ansible
+        - hosts: all
+          tasks:
+            - name: Run pcs cluster checks
+              ansible.builtin.include_role:
+                name: sap.sap_operations.pcs_config_checks
+        ```
+
+  __license__:
+    options: {}
+    short_description: License
+    description:
+      - GPL-3.0-only
+
+  __author__:
+    options: {}
+    short_description: Author Information
+    description:
+      - Kirill Satarin (@kksat)
