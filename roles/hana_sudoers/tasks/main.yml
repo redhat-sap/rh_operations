@@ -25,13 +25,29 @@
   become: true
   become_user: root
   register: hana_sudoers_host_info
-  when: (hana_sudoers_sids is undefined) or (hana_sudoers_sids == [])
+  when: hana_sudoers_sids_requested | length == 0
+
+- name: Fail if there is no SAP HANA SID to configure
+  ansible.builtin.assert:
+    that:
+      - hana_sudoers_sid_list | length > 0
+    fail_msg: >-
+      No SAP HANA SID to configure. Set hana_sudoers_sids, or run the role on a host
+      where SAP Host Agent reports an installed SAP HANA instance.
+    quiet: true
+
+- name: Fail if there is no data center to configure
+  ansible.builtin.assert:
+    that:
+      - hana_sudoers_data_center_list | length > 0
+    fail_msg: >-
+      No data center to configure. Set hana_sudoers_data_centers to a non-empty list
+      of site names (or ['*'] for any site).
+    quiet: true
+  when: hana_sudoers_state == 'present'
 
 - name: Ensure sudoers file is configured for all SAP HANA sids
   ansible.builtin.include_tasks: sudoers.yml
-  loop: "{{ hana_sudoers_sid_list | flatten }}"
+  loop: "{{ hana_sudoers_sid_list }}"
   loop_control:
     loop_var: hana_sudoers_sid
-  vars:
-    hana_sudoers_sid_list: "{{ hana_sudoers_sids is defined | ternary(hana_sudoers_sids | flatten, hana_sudoers_sid_list_installed) }}"
-    hana_sudoers_sid_list_installed: "{{ hana_sudoers_host_info | default([]) | select('sap.sap_operations.hana_instance') }}"

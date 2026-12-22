@@ -20,19 +20,25 @@
 # If not, see <https://www.gnu.org/licenses/>.
 
 ---
-- name: Make sure sudoers file is configured
+- name: Remove records written by earlier versions of the role for {{ hana_sudoers_sid }}
   ansible.builtin.lineinfile:
-    create: true
     path: "{{ hana_sudoers_path }}"
+    regexp: "{{ hana_sudoers_legacy_regexp }}"
+    state: absent
+    validate: /usr/sbin/visudo --check --file=%s
+  become: true
+  become_user: root
+
+- name: Make sure sudoers records are configured for {{ hana_sudoers_sid }}
+  ansible.builtin.blockinfile:
+    path: "{{ hana_sudoers_path }}"
+    create: true
+    marker: "{{ hana_sudoers_block_marker }}"
+    block: "{{ hana_sudoers_file_lines | join('\n') }}"
     state: "{{ hana_sudoers_state }}"
-    regexp: "{{ line | ansible.builtin.regex_escape }}"
-    line: "{{ line }}"
-    validate: '/usr/sbin/visudo --check --file=%s'
+    validate: /usr/sbin/visudo --check --file=%s
     owner: "{{ omit }}"
     group: "{{ omit }}"
-    mode: "{{ omit }}"
-  loop: "{{ hana_sudoers_file_lines }}"
-  loop_control:
-    loop_var: line
+    mode: "0440"
   become: true
   become_user: root

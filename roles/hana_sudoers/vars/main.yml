@@ -22,27 +22,71 @@
 ---
 hana_sudoers_path: /etc/sudoers.d/20-saphana
 
-hana_sudoers_attribute_prefix: hana_
-hana_sudoers_attribute_suffix: _site_srHook_
+hana_sudoers_crm_attribute: /usr/sbin/crm_attribute
 hana_sudoers_statuses:
   - SOK
   - SFAIL
 
-hana_sudoers_attribute: "\
-  {{ hana_sudoers_attribute_prefix }}\
-  {{ hana_sudoers_sid | lower }}\
-  {{ hana_sudoers_attribute_suffix }}"
+hana_sudoers_sids_requested: >-
+  {{ ([hana_sudoers_sids] if hana_sudoers_sids is string
+      else (hana_sudoers_sids | default([], true) | flatten))
+     | reject('none') | map('string') | map('trim') | reject('equalto', '') | list }}
 
-hana_sudoers_command_prefix: "{{ hana_sudoers_sid | lower }}adm ALL=(ALL) NOPASSWD: "
-hana_sudoers_command: "{{ hana_sudoers_command_prefix }}/usr/sbin/crm_attribute -n {{ hana_sudoers_attribute }}"
-hana_sudoers_command_postfix: -t crm_config -s SAPHanaSR
+hana_sudoers_sids_detected: >-
+  {{ (hana_sudoers_host_info | default({})).instances | default([])
+     | select('sap.sap_operations.hana_instance') | map(attribute='mSid') | list }}
 
-hana_sudoers_file_lines: >
-  {%- set file_lines_list=[] -%}
+hana_sudoers_sid_list: >-
+  {{ (hana_sudoers_sids_requested if hana_sudoers_sids_requested | length > 0
+      else hana_sudoers_sids_detected) | map('upper') | unique | list }}
+
+hana_sudoers_data_center_list: >-
+  {{ ([hana_sudoers_data_centers] if hana_sudoers_data_centers is string
+      else (hana_sudoers_data_centers | default([], true) | flatten))
+     | reject('none') | map('string') | map('trim') | reject('equalto', '') | unique | list }}
+
+hana_sudoers_aliases: >-
+  {%- set aliases = [] -%}
+  {%- set used_sites = [] -%}
+  {%- for hana_sudoers_data_center in hana_sudoers_data_center_list -%}
+  {%- set base_site = 'ANY' if hana_sudoers_data_center == '*'
+                      else hana_sudoers_data_center | upper | regex_replace('[^A-Z0-9]', '_') -%}
+  {%- set ns = namespace(site=base_site, found=base_site not in used_sites) -%}
+  {%- if not ns.found -%}
+  {%- for suffix in range(2, hana_sudoers_data_center_list | length + 2) -%}
+  {%- if not ns.found and (base_site ~ '_' ~ suffix) not in used_sites -%}
+  {%- set ns.site = base_site ~ '_' ~ suffix -%}
+  {%- set ns.found = true -%}
+  {%- endif -%}
+  {%- endfor -%}
+  {%- endif -%}
+  {%- set _ = used_sites.append(ns.site) -%}
   {%- for hana_sudoers_status in hana_sudoers_statuses -%}
-  {%- for hana_sudoers_data_center in hana_sudoers_data_centers -%}
-  {%- set command=hana_sudoers_command ~ hana_sudoers_data_center ~ ' -v ' ~ hana_sudoers_status ~ ' ' ~ hana_sudoers_command_postfix -%}
-  {{ file_lines_list.append(command) }}
+  {%- set _ = aliases.append({
+       'name': hana_sudoers_sid | upper ~ '_' ~ ns.site ~ '_' ~ hana_sudoers_status,
+       'command': hana_sudoers_crm_attribute ~ ' -n hana_' ~ hana_sudoers_sid | lower
+                  ~ '_site_srHook_' ~ hana_sudoers_data_center ~ ' -v ' ~ hana_sudoers_status
+                  ~ ' -t crm_config -s SAPHanaSR'}) -%}
   {%- endfor -%}
   {%- endfor -%}
-  {{ file_lines_list }}
+  {{ aliases }}
+
+hana_sudoers_alias_list: "{{ hana_sudoers_aliases | map(attribute='name') | join(', ') }}"
+
+hana_sudoers_file_lines: >-
+  {%- if hana_sudoers_aliases | length == 0 -%}
+  {{ [] }}
+  {%- else -%}
+  {%- set lines = [] -%}
+  {%- for alias in hana_sudoers_aliases -%}
+  {%- set _ = lines.append('Cmnd_Alias ' ~ alias.name ~ ' = ' ~ alias.command) -%}
+  {%- endfor -%}
+  {{ lines + [hana_sudoers_sid | lower ~ 'adm ALL=(ALL) NOPASSWD: ' ~ hana_sudoers_alias_list,
+              'Defaults!' ~ hana_sudoers_alias_list ~ ' !requiretty'] }}
+  {%- endif -%}
+
+hana_sudoers_block_marker: "# {mark} SAP HANA {{ hana_sudoers_sid | upper }} srHook records (sap.sap_operations.hana_sudoers)"
+
+hana_sudoers_legacy_regexp: >-
+  ^{{ hana_sudoers_sid | lower }}adm ALL=\(ALL\) NOPASSWD: {{ hana_sudoers_crm_attribute | regex_escape }}
+  -n hana_{{ hana_sudoers_sid | lower }}_site_srHook_\S+ -v (SOK|SFAIL) -t crm_config -s SAPHanaSR$

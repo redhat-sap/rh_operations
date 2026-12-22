@@ -30,48 +30,6 @@ argument_specs:
         For each file downloaded there is SHA256 checksum available on SAP SWDC, this checksum will be validated.
         This is ensure that bits are downloaded correctly and were not tampered with.
         Checksum and filename will be used to skip files with same filename and sha256 checksum if they are already available in downloadbasket_destination
-      - |
-        Role return variables:
-        **downloadbasket_register**
-        Variable is set (using set_fact) by the role and and available after role has been executed.
-        Variable contains information about last downloaded content from SAP SWDC download basket
-        This variable will contain results of all executions of downloadbasket role, for instance
-        when role executed with different usernames.
-        Variable is very useful if one wants to do something with downloaded files - unpack them, for instance.
-        See role sap.sap_operations.unpack
-
-        Examples:
-        "downloadbasket_register": {
-        "changed": true,
-        "failed": false,
-        "files": [
-        {
-        "DirectDownloadUrl": "https://softwaredownloads.sap.com/file/0020000000098712022",
-        "changed": false,
-        "failed": false,
-        "filename": "SAPCAR_1115-70006237.EXE",
-        "sha256": "f362f57ebdc7f8c2e2a2d5532a53e5f2dce26583c1b8c619fe3ed884d979794e"
-        },
-        {
-        "DirectDownloadUrl": "https://softwaredownloads.sap.com/file/0020000000098732022",
-        "changed": false,
-        "failed": false,
-        "filename": "SAPCAR_1115-70006234.EXE",
-        "sha256": "d2fddbe1b7e7858da01864837a05a68f2461fad5f01877e4fa9e07b85e9404e6"
-        },
-        {
-        "DirectDownloadUrl": "https://softwaredownloads.sap.com/file/0020000000099952022",
-        "changed": false,
-        "failed": false,
-        "filename": "SAPCAR_1115-70006239.EXE",
-        "sha256": "fe2f7ee00ff6d9f7ed7086cae75e66ebe9cc37eb1bf667666c0d7a8cee110cb5"
-        }
-        ]
-        }
-        Notes for variable ``downloadbasket_register``:
-        With each run of role ``sap.sap_operations.downloadbasket`` data is added to this variable.
-        With 5 runs of role ``sap.sap_operations.download`` ``files`` list will contain information about downloaded files from all 5 runs
-        This is a feature of the way how ansible handles variables.
 
     options:
       downloadbasket_destination:
@@ -86,6 +44,22 @@ argument_specs:
         type: path
         required: true
 
+      sap_operations_download_username:
+        description: |
+          Collection variable that provides the username (sap support user, suser) for software downloads.
+          Default value is set to environment variable SAP_OPERATIONS_DOWNLOAD_USERNAME.
+          Role parameter `downloadbasket_username` defaults to this collection variable.
+        type: str
+        required: false
+        # collection_variable: sap_operations_download_username
+      sap_operations_download_password:
+        description: |
+          Collection variable that provides the password of the username for software downloads.
+          Default value is set to environment variable SAP_OPERATIONS_DOWNLOAD_PASSWORD.
+          Role parameter `downloadbasket_password` defaults to this collection variable.
+        type: str
+        required: false
+        # collection_variable: sap_operations_download_password
       downloadbasket_username:
         description: |
           Username (sap support user, suser) that will be used to download software.
@@ -123,3 +97,85 @@ argument_specs:
         type: str
         required: false
         default: "0755"
+
+  __set_facts__:
+    options:
+      downloadbasket_register:
+        type: dict
+        description:
+          - Information about all content downloaded from the SAP SWDC download basket.
+          - |
+            This variable will contain results of all executions of the role `sap.sap_operations.downloadbasket`,
+            for instance when the role is executed with different usernames.
+          - |
+            With each run of the role `sap.sap_operations.downloadbasket` data is added to this variable.
+            With 5 runs of the role the `files` list will contain information about downloaded files from all 5 runs.
+            This is a feature of the way how ansible handles variables.
+          - |
+            ```yaml
+            downloadbasket_register:
+              changed: true
+              failed: false
+              files:
+                - DirectDownloadUrl: https://softwaredownloads.sap.com/file/0020000000098712022
+                  changed: false
+                  failed: false
+                  filename: SAPCAR_1115-70006237.EXE
+                  sha256: f362f57ebdc7f8c2e2a2d5532a53e5f2dce26583c1b8c619fe3ed884d979794e
+                - DirectDownloadUrl: https://softwaredownloads.sap.com/file/0020000000098732022
+                  changed: false
+                  failed: false
+                  filename: SAPCAR_1115-70006234.EXE
+                  sha256: d2fddbe1b7e7858da01864837a05a68f2461fad5f01877e4fa9e07b85e9404e6
+                - DirectDownloadUrl: https://softwaredownloads.sap.com/file/0020000000099952022
+                  changed: false
+                  failed: false
+                  filename: SAPCAR_1115-70006239.EXE
+                  sha256: fe2f7ee00ff6d9f7ed7086cae75e66ebe9cc37eb1bf667666c0d7a8cee110cb5
+            ```
+    short_description: Facts set by the role
+    description:
+      - These variables are set by the role with `ansible.builtin.set_fact` and are available after the role has been executed.
+      - They are very useful if one wants to do something with the downloaded files - unpack them, for instance.
+      - See role `sap.sap_operations.unpack`.
+
+  __limitations__:
+    options: {}
+    short_description: Limitations
+    description:
+      - None
+
+  __dependencies__:
+    options: {}
+    short_description: Dependencies
+    description:
+      - Role has no dependencies to other roles.
+
+  __examples__:
+    options: {}
+    short_description: Example Playbooks
+    description:
+      - |
+        ```ansible
+        - hosts: all
+          tasks:
+            - name: Download files from SWPM download basket
+              ansible.builtin.include_role:
+                name: sap.sap_operations.downloadbasket
+              vars:
+                downloadbasket_destination: /tmp/downloadbasket_destination
+                downloadbasket_username: "{{ sap_operations_download_username }}"
+                downloadbasket_password: "{{ sap_operations_download_password }}"
+        ```
+
+  __license__:
+    options: {}
+    short_description: License
+    description:
+      - GPL-3.0-only
+
+  __author__:
+    options: {}
+    short_description: Author Information
+    description:
+      - Kirill Satarin (@kksat)
