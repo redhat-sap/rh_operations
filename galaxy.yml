@@ -24,7 +24,7 @@ namespace: sap
 
 name: sap_operations
 
-version: 2.2.0
+version: 2.2.1
 
 readme: README.md
 
@@ -52,6 +52,9 @@ homepage: https://github.com/redhat-sap/rh_operations
 issues: https://github.com/redhat-sap/rh_operations/issues
 
 build_ignore:
+  # Static, content independent exclusions.
+  # Content exclusions (roles, plugins, playbooks) are generated from
+  # aap-content.yml below - run `make generate-aap-ignore` after changes.
   - roles/*/molecule
   - roles/*/tests
   - webdocs
@@ -62,187 +65,176 @@ build_ignore:
   - changelogs-aap
   - changelogs-galaxy
   - __init__.py
-  - plugins/__init__.py
-  - plugins/doc_fragments/__init__.py
-  - plugins/filter/__init__.py
-  - plugins/module_utils/__init__.py
-  - plugins/modules/__init__.py
-  - plugins/test/__init__.py
   - galaxy-aap.yml
   - galaxy-galaxy.yml
-
-  - plugins/module_utils/azure.py
-  - plugins/modules/azure_imds.py
-
-  - plugins/doc_fragments/community.py
-  - plugins/doc_fragments/experimental.py
-
-  - plugins/module_utils/pacemaker.py
-
-  - plugins/modules/pcs_capabilities_info.py
-  - plugins/modules/pcs_status_info.py
-  - plugins/modules/pcs_cib_info.py
-  - plugins/modules/pcs_fence_azure_arm_list_info.py
-  - plugins/filter/pcs_cluster_property_mapping.py
-  - plugins/filter/pcs_resources.py
-  - plugins/filter/pcs_resources_from_cib.py
-  - plugins/filter/pcs_resources_from_status.py
-  - plugins/filter/all.py
-  - plugins/filter/any.py
-  - plugins/test/all.py
-  - plugins/test/any.py
-
-  - plugins/filter/license_content.py
-  - plugins/modules/saplikey_get_info.py
-  - plugins/modules/saplikey.py
-  - plugins/modules/saplikey_show_info.py
-  - plugins/module_utils/saplikey.py
-  - plugins/doc_fragments/saplikey_common.py
-
-  - plugins/action/me_downloadbasket_info.py
-  - plugins/action/me_downloaditemset_info.py
-  - plugins/action/me_file_info.py
-  - plugins/filter/me_enr_from_alias.py
-  - plugins/filter/mount_path.py
-  - plugins/module_utils/me_auth.py
-  - plugins/module_utils/me_constants.py
-  - plugins/module_utils/me_helpers.py
-  - plugins/modules/me_downloadbasket_info.py
-  - plugins/modules/me_downloaditemset_info.py
-  - plugins/modules/me_file_info.py
-  - plugins/test/me_valid_alias.py
-
-  - roles/pcs_config_checks
-  - plugins/filter/combine_default.py
-
-  - plugins/modules/hana_restore.py
-
   - tests/sanity-ignore-galaxy
   - tests/sanity-ignore-aap
-
-  - plugins/modules/abap_transport_create.py
-  - plugins/modules/abap_transport_info.py
-  - plugins/modules/abap_transport_import.py
-  - plugins/modules/abap_transports_info.py
-
-  - roles/hana/*
-  - roles/hana
-
   - README-galaxy.md
   - README-aap.md
-
-  - roles/cloudconnector/*
-  - roles/cloudconnector
-
-  - plugins/modules/proc_info.py
-  - plugins/action/cf_marketplace_info.py
-  - plugins/modules/cf_marketplace_info.py
-  - plugins/action/cf_service_instance.py
-  - plugins/modules/cf_service_instance.py
-  - plugins/action/cf_service_instance_info.py
-  - plugins/modules/cf_service_instance_info.py
-  - plugins/action/cf_service_instances_info.py
-  - plugins/modules/cf_service_instances_info.py
-  - plugins/action/cf_service_plans_info.py
-  - plugins/modules/cf_service_plans_info.py
-  - plugins/action/cf_spaces_info.py
-  - plugins/modules/cf_spaces_info.py
-
   - meta/runtime-aap.yml
   - meta/runtime-galaxy.yml
 
-  - plugins/action/cf_service_instance_keys_info.py
-  - plugins/modules/cf_service_instance_keys_info.py
+  # BEGIN GENERATED CONTENT IGNORES (from aap-content.yml, do not edit below)
 
-  - plugins/action/cf_service_instance_key.py
-  - plugins/modules/cf_service_instance_key.py
-
-  - plugins/action/btp_global_account_info.py
-  - plugins/modules/btp_global_account_info.py
-
-  - plugins/action/btp_subaccount.py
-  - plugins/modules/btp_subaccount.py
-  - plugins/action/btp_subaccounts_info.py
-  - plugins/modules/btp_subaccounts_info.py
-  - plugins/action/btp_global_account_assignments_info.py
-  - plugins/modules/btp_global_account_assignments_info.py
-  - plugins/doc_fragments/sap_btp_action_plugin.py
-  - plugins/doc_fragments/cloud_foundry.py
-  - plugins/doc_fragments/action_plugin.py
-  - playbooks/sample_test_sap_btp.yml
-
-  - roles/quality/*
-  - roles/quality
-  - roles/powershell/*
-  - roles/powershell
-
-  - plugins/modules/enq_admin_info.py
-  - plugins/modules/enq_admin_locks_info.py
-  - plugins/modules/enq_admin_lock.py
-  - plugins/doc_fragments/enq_admin.py
-  - plugins/module_utils/enq_admin.py
-
-  - roles/downloadbasket/*
-  - roles/downloadbasket
-  - plugins/modules/swdc_auth_info.py
-  - roles/download/*
-  - roles/download
-
-  - roles/general_preconfigure
-  - roles/general_preconfigure/*
-
-  - roles/sapcar
-  - roles/sapcar/*
-
-  - plugins/filter/me_aliases.py
-
-  - roles/hana_preconfigure
-  - roles/hana_preconfigure/*
-
-  - plugins/modules/pcs_auth.py
-  - plugins/module_utils/monad.py
-
-  - roles/swpm
-  - roles/swpm/*
-
-  - playbooks/sample_hana_present_e2e.yml
-
-  - roles/ssh_keys_distribute
-  - roles/ssh_keys_distribute/*
-
-  - plugins/test/sap_instances.py
-  - plugins/test/hana_instance.yml
-  - plugins/test/app_instance.yml
-  - plugins/test/ascs_instance.yml
-
-  - plugins/modules/is_container.py
-
-  - roles/prepare_container
-  - roles/prepare_container/*
-
-  - roles/subscription_manager
-  - roles/subscription_manager/*
-
-  - roles/sap_operations
-  - roles/sap_operations/*
-
-  - plugins/filter/inifile_params.py
-
-  - roles/ssfs_sync
-  - roles/ssfs_sync/*
-
+  # roles not included in the aap collection
+  - roles/cloudconnector
+  - roles/cloudconnector/*
   - roles/cluster_preconfigure
   - roles/cluster_preconfigure/*
-
+  - roles/download
+  - roles/download/*
+  - roles/downloadbasket
+  - roles/downloadbasket/*
   - roles/firewall
   - roles/firewall/*
-
+  - roles/general_preconfigure
+  - roles/general_preconfigure/*
+  - roles/hana
+  - roles/hana/*
+  - roles/hana_preconfigure
+  - roles/hana_preconfigure/*
   - roles/hana_sudoers
   - roles/hana_sudoers/*
+  - roles/pcs_config_checks
+  - roles/pcs_config_checks/*
+  - roles/powershell
+  - roles/powershell/*
+  - roles/prepare_container
+  - roles/prepare_container/*
+  - roles/quality
+  - roles/quality/*
+  - roles/sap_operations
+  - roles/sap_operations/*
+  - roles/sapcar
+  - roles/sapcar/*
+  - roles/saphostagent_sar
+  - roles/saphostagent_sar/*
   - roles/sapinst
   - roles/sapinst/*
-
+  - roles/sapinst_crl
+  - roles/sapinst_crl/*
+  - roles/ssfs_sync
+  - roles/ssfs_sync/*
+  - roles/ssh_keys_distribute
+  - roles/ssh_keys_distribute/*
+  - roles/subscription_manager
+  - roles/subscription_manager/*
+  - roles/swpm
+  - roles/swpm/*
   - roles/swpm_download_service
   - roles/swpm_download_service/*
 
+  # plugins not included in the aap collection
+  - plugins/__init__.py
+  - plugins/action/btp_global_account_assignments_info.py
+  - plugins/action/btp_global_account_info.py
+  - plugins/action/btp_subaccount.py
+  - plugins/action/btp_subaccounts_info.py
+  - plugins/action/cf_marketplace_info.py
+  - plugins/action/cf_service_instance.py
+  - plugins/action/cf_service_instance_info.py
+  - plugins/action/cf_service_instance_key.py
+  - plugins/action/cf_service_instance_keys_info.py
+  - plugins/action/cf_service_instances_info.py
+  - plugins/action/cf_service_plans_info.py
+  - plugins/action/cf_spaces_info.py
+  - plugins/action/me_downloadbasket_info.py
+  - plugins/action/me_downloaditemset_info.py
+  - plugins/action/me_file_info.py
+  - plugins/doc_fragments/__init__.py
+  - plugins/doc_fragments/action_plugin.py
+  - plugins/doc_fragments/cloud_foundry.py
+  - plugins/doc_fragments/community.py
+  - plugins/doc_fragments/enq_admin.py
+  - plugins/doc_fragments/experimental.py
+  - plugins/doc_fragments/fqdn.py
+  - plugins/doc_fragments/hostname.py
+  - plugins/doc_fragments/sap_btp_action_plugin.py
+  - plugins/doc_fragments/saplikey_common.py
+  - plugins/filter/__init__.py
+  - plugins/filter/all.py
+  - plugins/filter/any.py
+  - plugins/filter/combine_default.py
+  - plugins/filter/inifile_params.py
+  - plugins/filter/license_content.py
+  - plugins/filter/me_aliases.py
+  - plugins/filter/me_enr_from_alias.py
+  - plugins/filter/mount_path.py
+  - plugins/filter/pcs_alerts_from_cib.py
+  - plugins/filter/pcs_cluster_property_mapping.py
+  - plugins/filter/pcs_constraints_from_cib.py
+  - plugins/filter/pcs_nodes_from_status.py
+  - plugins/filter/pcs_resources.py
+  - plugins/filter/pcs_resources_from_cib.py
+  - plugins/filter/pcs_resources_from_status.py
+  - plugins/filter/pcs_status_from_xml.py
+  - plugins/filter/valid_fqdn.py
+  - plugins/filter/valid_hostname.py
+  - plugins/lookup
+  - plugins/lookup/LICENSE
+  - plugins/lookup/__init__.py
+  - plugins/module_utils/__init__.py
+  - plugins/module_utils/azure.py
+  - plugins/module_utils/enq_admin.py
+  - plugins/module_utils/hostname.py
+  - plugins/module_utils/me_auth.py
+  - plugins/module_utils/me_constants.py
+  - plugins/module_utils/me_helpers.py
+  - plugins/module_utils/monad.py
+  - plugins/module_utils/pacemaker.py
+  - plugins/module_utils/saplikey.py
+  - plugins/modules/__init__.py
+  - plugins/modules/abap_transport_create.py
+  - plugins/modules/abap_transport_import.py
+  - plugins/modules/abap_transport_info.py
+  - plugins/modules/abap_transports_info.py
+  - plugins/modules/azure_imds.py
+  - plugins/modules/btp_global_account_assignments_info.py
+  - plugins/modules/btp_global_account_info.py
+  - plugins/modules/btp_subaccount.py
+  - plugins/modules/btp_subaccounts_info.py
+  - plugins/modules/cf_marketplace_info.py
+  - plugins/modules/cf_service_instance.py
+  - plugins/modules/cf_service_instance_info.py
+  - plugins/modules/cf_service_instance_key.py
+  - plugins/modules/cf_service_instance_keys_info.py
+  - plugins/modules/cf_service_instances_info.py
+  - plugins/modules/cf_service_plans_info.py
+  - plugins/modules/cf_spaces_info.py
+  - plugins/modules/enq_admin_info.py
+  - plugins/modules/enq_admin_lock.py
+  - plugins/modules/enq_admin_locks_info.py
+  - plugins/modules/hana_restore.py
   - plugins/modules/hana_system_replication_info.py
+  - plugins/modules/is_container.py
+  - plugins/modules/me_downloadbasket_info.py
+  - plugins/modules/me_downloaditemset_info.py
+  - plugins/modules/me_file_info.py
+  - plugins/modules/pcs_auth.py
+  - plugins/modules/pcs_capabilities_info.py
+  - plugins/modules/pcs_cib_info.py
+  - plugins/modules/pcs_fence_azure_arm_list_info.py
+  - plugins/modules/pcs_status_info.py
+  - plugins/modules/proc_info.py
+  - plugins/modules/saplikey.py
+  - plugins/modules/saplikey_get_info.py
+  - plugins/modules/saplikey_show_info.py
+  - plugins/modules/swdc_auth_info.py
+  - plugins/test/__init__.py
+  - plugins/test/all.py
+  - plugins/test/any.py
+  - plugins/test/app_instance.yml
+  - plugins/test/ascs_instance.yml
+  - plugins/test/hana_instance.yml
+  - plugins/test/me_valid_alias.py
+  - plugins/test/sap_instances.py
+  - plugins/test/valid_fqdn.py
+  - plugins/test/valid_hostname.py
+
+  # playbooks not included in the aap collection
+  - playbooks
+  - playbooks/sample_hana_present_e2e.yml
+  - playbooks/sample_saphostagent_sar_e2e.yml
+  - playbooks/sample_test_sap_btp.yml
+
+  # END GENERATED CONTENT IGNORES

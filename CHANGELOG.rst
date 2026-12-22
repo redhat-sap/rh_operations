@@ -4,6 +4,24 @@ SAP Operations Collection Release Notes
 
 .. contents:: Topics
 
+v2.2.1
+======
+
+Release Summary
+---------------
+
+Documentation update, no new content is included in the aap collection
+
+Minor Changes
+-------------
+
+- Update README with current RHEL for SAP support policy information
+
+Bugfixes
+--------
+
+- Exclude the new ``pcs_alerts_from_cib`` and ``pcs_constraints_from_cib`` filter plugins and the ``plugins/lookup`` directory from the aap collection build, so that the aap collection content stays unchanged from 2.2.0
+
 v2.2.0
 ======
 
